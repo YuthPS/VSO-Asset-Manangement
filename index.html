@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mini Inventory</title>
+<style>
+:root{
+  --bg:#f4f7fb;--card:#fff;--text:#172033;--muted:#667085;--line:#e4e8f0;
+  --primary:#2457d6;--primary2:#173fa4;--danger:#c62828;--warn:#b26a00;--ok:#137a3b;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}.hidden{display:none!important}
+.login-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#edf3ff,#f9fbff)}
+.login-card{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:30px;box-shadow:0 18px 50px rgba(25,49,90,.12)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.brand-logo{width:48px;height:48px;border-radius:15px;background:var(--primary);display:grid;place-items:center;color:white;font-size:24px}
+h1,h2,h3,p{margin-top:0}.sub{color:var(--muted);line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cfd6e3;border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(36,87,214,.12);border-color:var(--primary)}
+.btn{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary2)}
+.btn-secondary{background:#eef3ff;color:#214aa5}.btn-danger{background:#fff0f0;color:var(--danger)}.btn-light{background:#f5f7fa;color:#344054;border:1px solid var(--line)}
+.full{width:100%}.demo{margin-top:16px;padding:12px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.6}
+.app{min-height:100vh}.topbar{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}
+.top-left{display:flex;align-items:center;gap:12px}.mini-logo{width:38px;height:38px;border-radius:11px;background:var(--primary);display:grid;place-items:center;color:#fff}
+.userbox{display:flex;align-items:center;gap:10px}.badge{display:inline-flex;padding:4px 9px;border-radius:999px;background:#eef3ff;color:#214aa5;font-size:12px;font-weight:800}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 68px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:16px}.navbtn{width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:10px;cursor:pointer;margin-bottom:5px;color:#344054;font-weight:650}.navbtn.active,.navbtn:hover{background:#edf3ff;color:#1f4bb8}
+.main{padding:22px;overflow:auto}.page{display:none}.page.active{display:block}
+.page-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:18px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 15px rgba(32,52,89,.04)}.stat .n{font-size:28px;font-weight:800;margin:7px 0}.stat .k{font-size:13px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 15px rgba(32,52,89,.04)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{width:auto;min-width:180px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:950px}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{background:#f8fafc;color:#475467;position:sticky;top:0}tr:hover td{background:#fbfcff}
+.status{padding:4px 8px;border-radius:999px;font-size:12px;font-weight:800}.s-ok{background:#e9f8ef;color:var(--ok)}.s-warn{background:#fff5dd;color:var(--warn)}.s-danger{background:#ffe9e9;color:var(--danger)}.s-neutral{background:#eef2f6;color:#475467}
+.modal{position:fixed;inset:0;background:rgba(18,27,45,.48);display:grid;place-items:center;padding:20px;z-index:30}.modal-box{width:min(760px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.2)}.modal-head{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#f2f4f7;border-radius:9px;width:36px;height:36px;cursor:pointer}
+.note{padding:12px 14px;border:1px solid #dce6ff;background:#f5f8ff;border-radius:12px;color:#35518d;line-height:1.5;font-size:13px}
+.small{font-size:12px;color:var(--muted)}.right{text-align:right}.danger-text{color:var(--danger);font-weight:800}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.navbtn{min-width:max-content;margin-right:5px}.grid3{grid-template-columns:1fr}}
+@media(max-width:650px){.stats,.grid2{grid-template-columns:1fr}.main{padding:14px}.topbar{padding:0 12px}.page-head{flex-direction:column}.userbox .name{display:none}.toolbar input,.toolbar select{width:100%}}
+</style>
+</head>
+<body>
+
+<section id="loginView" class="login-shell">
+  <div class="login-card">
+    <div class="brand"><div class="brand-logo">▦</div><div><h2 style="margin:0">Mini Inventory</h2><div class="small">Simple multi-location and multi-asset management</div></div></div>
+    <p class="sub">Secure demo login for Admin, Supervisor, Lead, and User roles.</p>
+    <label>Email</label><input id="loginEmail" value="admin@inventory.local">
+    <label>Password</label><input id="loginPassword" type="password" value="Demo@1234">
+    <div id="loginError" class="danger-text small" style="margin:10px 0"></div>
+    <button class="btn btn-primary full" onclick="login()">Sign In</button>
+    <div class="demo">
+      <b>Demo accounts</b><br>
+      Admin: admin@inventory.local<br>
+      Supervisor: supervisor@inventory.local<br>
+      Lead: lead@inventory.local<br>
+      User: user@inventory.local<br>
+      Password for all: Demo@1234
+    </div>
+  </div>
+</section>
+
+<section id="appView" class="app hidden">
+<header class="topbar">
+  <div class="top-left"><div class="mini-logo">▦</div><div><b>Mini Inventory</b><div class="small">Simple multi-location inventory control</div></div></div>
+  <div class="userbox"><span id="roleBadge" class="badge"></span><span id="userName" class="name"></span><button class="btn btn-light" onclick="logout()">Logout</button></div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="nav"></aside>
+  <main class="main">
+    <section id="dashboardPage" class="page active">
+      <div class="page-head"><div><h1>Dashboard</h1><p class="sub">Monitor inventory across all locations and asset types.</p></div><div class="actions"><button class="btn btn-primary admin-edit" onclick="openItemModal()">+ Add Inventory</button></div></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Inventory Records</div><div class="n" id="statRecords">0</div><div class="small">Distinct inventory lines</div></div>
+        <div class="stat"><div class="k">Total Quantity</div><div class="n" id="statQty">0</div><div class="small">Units across locations</div></div>
+        <div class="stat"><div class="k">Locations</div><div class="n" id="statLocations">0</div><div class="small">Active storage locations</div></div>
+        <div class="stat"><div class="k">Low Stock</div><div class="n" id="statLow">0</div><div class="small">At or below reorder point</div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Inventory by Location</h3><div id="locationSummary"></div></div>
+        <div class="card"><h3>Inventory by Asset Type</h3><div id="typeSummary"></div></div>
+      </div>
+      <div class="card"><h3>Recent Transactions</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Asset</th><th>Transaction</th><th>Qty</th><th>From</th><th>To</th><th>User</th></tr></thead><tbody id="recentTxBody"></tbody></table></div></div>
+    </section>
+
+    <section id="inventoryPage" class="page">
+      <div class="page-head"><div><h1>Inventory</h1><p class="sub">Search, filter, edit, transfer, check in, and check out inventory.</p></div><div class="actions"><button class="btn btn-light" onclick="exportCSV()">Export CSV</button><button class="btn btn-primary admin-edit" onclick="openItemModal()">+ Add Inventory</button></div></div>
+      <div class="card">
+        <div class="toolbar"><input id="searchBox" placeholder="Search asset, tag, serial, location..." oninput="renderInventory()"><select id="filterLocation" onchange="renderInventory()"></select><select id="filterType" onchange="renderInventory()"></select><select id="filterStatus" onchange="renderInventory()"><option value="">All Status</option><option>Available</option><option>Checked Out</option><option>Maintenance</option><option>Retired</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>Asset ID</th><th>Asset</th><th>Type</th><th>Location</th><th>Qty</th><th>Available</th><th>Reorder</th><th>Status</th><th>Asset Tag</th><th>Serial</th><th>Actions</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="transactionsPage" class="page">
+      <div class="page-head"><div><h1>Transactions</h1><p class="sub">Complete history for receipts, issues, transfers, check-in, check-out, and adjustments.</p></div></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>Asset ID</th><th>Asset</th><th>Type</th><th>Qty</th><th>From</th><th>To</th><th>Reference</th><th>User</th></tr></thead><tbody id="transactionsBody"></tbody></table></div></div>
+    </section>
+
+    <section id="locationsPage" class="page">
+      <div class="page-head"><div><h1>Locations</h1><p class="sub">Support more than two locations, including warehouses, rooms, vehicles, and field sites.</p></div><button class="btn btn-primary admin-only" onclick="openLocationModal()">+ Add Location</button></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Location ID</th><th>Location Name</th><th>Type</th><th>Address/Area</th><th>Active</th><th>Inventory Qty</th><th>Actions</th></tr></thead><tbody id="locationsBody"></tbody></table></div></div>
+    </section>
+
+    <section id="typesPage" class="page">
+      <div class="page-head"><div><h1>Asset Types</h1><p class="sub">Manage devices, supplies, tools, furniture, vehicles, consumables, and custom types.</p></div><button class="btn btn-primary admin-only" onclick="openTypeModal()">+ Add Asset Type</button></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>Type ID</th><th>Type Name</th><th>Tracking Method</th><th>Serialized</th><th>Active</th><th>Records</th><th>Actions</th></tr></thead><tbody id="typesBody"></tbody></table></div></div>
+    </section>
+
+    <section id="drivePage" class="page">
+      <div class="page-head"><div><h1>Google Drive Backup</h1><p class="sub">Export and import inventory backups. Real Google Drive requires Google OAuth and Drive API configuration.</p></div></div>
+      <div class="grid2">
+        <div class="card"><h3>Backup and Restore</h3><p class="sub">Download the complete application database as JSON, or restore it later.</p><div class="actions"><button class="btn btn-primary" onclick="exportJSON()">Download JSON Backup</button><label class="btn btn-light" style="display:inline-block;margin:0">Import JSON<input type="file" accept=".json" onchange="importJSON(event)" style="display:none"></label></div></div>
+        <div class="card"><h3>Google Drive Connection</h3><div id="driveStatus" class="note">Not connected. This demo does not store Google credentials.</div><div class="actions" style="margin-top:12px"><button class="btn btn-primary" onclick="connectDriveDemo()">Connect Google Drive</button><button class="btn btn-light" onclick="exportJSON()">Create Backup File</button></div></div>
+      </div>
+      <div class="card"><h3>Production Setup</h3><ol class="sub"><li>Create a Google Cloud project.</li><li>Enable Google Drive API and Google Identity Services.</li><li>Create an OAuth 2.0 Web Client.</li><li>Add your authorized website domain and redirect URI.</li><li>Store tokens securely on a backend, not in browser code.</li><li>Use the Drive API to upload/download the JSON backup file.</li></ol></div>
+    </section>
+
+    <section id="settingsPage" class="page">
+      <div class="page-head"><div><h1>Program Settings</h1><p class="sub">Review role permissions and system behavior.</p></div></div>
+      <div class="card"><h3>Role Permissions</h3><div class="table-wrap"><table><thead><tr><th>Role</th><th>View</th><th>Add/Edit Inventory</th><th>Transactions</th><th>Locations/Types</th><th>Delete</th></tr></thead><tbody>
+      <tr><td>Admin</td><td>All</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Supervisor</td><td>All</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>Lead</td><td>All</td><td>Yes</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>User</td><td>All assigned data</td><td>No</td><td>Check-in/out only</td><td>No</td><td>No</td></tr>
+      </tbody></table></div></div>
+    </section>
+  </main>
+</div>
+</section>
+
+<div id="itemModal" class="modal hidden"><div class="modal-box"><div class="modal-head"><h2 id="itemModalTitle">Add Inventory</h2><button class="close" onclick="closeModal('itemModal')">✕</button></div>
+<div class="grid2">
+<div><label>Asset ID</label><input id="fId"></div><div><label>Asset Name</label><input id="fName"></div>
+<div><label>Asset Type</label><select id="fType"></select></div><div><label>Location</label><select id="fLocation"></select></div>
+<div><label>Total Quantity</label><input id="fQty" type="number" min="0"></div><div><label>Available Quantity</label><input id="fAvailable" type="number" min="0"></div>
+<div><label>Reorder Point</label><input id="fReorder" type="number" min="0"></div><div><label>Status</label><select id="fStatus"><option>Available</option><option>Checked Out</option><option>Maintenance</option><option>Retired</option></select></div>
+<div><label>Asset Tag</label><input id="fTag"></div><div><label>Serial Number</label><input id="fSerial"></div>
+<div><label>Unit</label><select id="fUnit"><option>Each</option><option>Box</option><option>Case</option><option>Gallon</option><option>Pack</option><option>Set</option></select></div><div><label>Condition</label><select id="fCondition"><option>New</option><option>Good</option><option>Fair</option><option>Needs Repair</option></select></div>
+</div><label>Notes</label><textarea id="fNotes" rows="3"></textarea><div class="right" style="margin-top:16px"><button class="btn btn-light" onclick="closeModal('itemModal')">Cancel</button> <button class="btn btn-primary" onclick="saveItem()">Save</button></div></div></div>
+
+<div id="txModal" class="modal hidden"><div class="modal-box"><div class="modal-head"><h2>Inventory Transaction</h2><button class="close" onclick="closeModal('txModal')">✕</button></div>
+<input id="txAssetId" type="hidden"><div class="grid2"><div><label>Transaction Type</label><select id="txType" onchange="toggleTxFields()"><option>Check Out</option><option>Check In</option><option>Transfer</option><option>Receive</option><option>Issue</option><option>Adjustment</option><option>Maintenance</option></select></div><div><label>Quantity</label><input id="txQty" type="number" min="1" value="1"></div><div><label>From Location</label><select id="txFrom"></select></div><div><label>To Location</label><select id="txTo"></select></div><div><label>Reference / Person</label><input id="txRef" placeholder="Employee, ticket, PO, project..."></div><div><label>Date</label><input id="txDate" type="datetime-local"></div></div><label>Notes</label><textarea id="txNotes" rows="3"></textarea><div class="right" style="margin-top:16px"><button class="btn btn-light" onclick="closeModal('txModal')">Cancel</button> <button class="btn btn-primary" onclick="saveTransaction()">Save Transaction</button></div></div></div>
+
+<div id="locationModal" class="modal hidden"><div class="modal-box"><div class="modal-head"><h2>Add Location</h2><button class="close" onclick="closeModal('locationModal')">✕</button></div><div class="grid2"><div><label>Location ID</label><input id="locId"></div><div><label>Location Name</label><input id="locName"></div><div><label>Location Type</label><select id="locType"><option>Warehouse</option><option>Office</option><option>Storage Room</option><option>Field Site</option><option>Vehicle</option><option>Other</option></select></div><div><label>Address / Area</label><input id="locAddress"></div></div><div class="right" style="margin-top:16px"><button class="btn btn-light" onclick="closeModal('locationModal')">Cancel</button> <button class="btn btn-primary" onclick="saveLocation()">Save</button></div></div></div>
+
+<div id="typeModal" class="modal hidden"><div class="modal-box"><div class="modal-head"><h2>Add Asset Type</h2><button class="close" onclick="closeModal('typeModal')">✕</button></div><div class="grid2"><div><label>Type ID</label><input id="typeId"></div><div><label>Type Name</label><input id="typeName"></div><div><label>Tracking Method</label><select id="typeTrack"><option>Individual Asset</option><option>Quantity</option><option>Lot / Batch</option><option>Serial Number</option></select></div><div><label>Serialized</label><select id="typeSerialized"><option value="true">Yes</option><option value="false">No</option></select></div></div><div class="right" style="margin-top:16px"><button class="btn btn-light" onclick="closeModal('typeModal')">Cancel</button> <button class="btn btn-primary" onclick="saveType()">Save</button></div></div></div>
+
+<script>
+const users=[
+ {email:'admin@inventory.local',password:'Demo@1234',role:'Admin',name:'Inventory Admin'},
+ {email:'supervisor@inventory.local',password:'Demo@1234',role:'Supervisor',name:'Operations Supervisor'},
+ {email:'lead@inventory.local',password:'Demo@1234',role:'Lead',name:'Inventory Lead'},
+ {email:'user@inventory.local',password:'Demo@1234',role:'User',name:'Inventory User'}
+];
+const seed={
+ locations:[
+  {id:'LOC-001',name:'Warehouse A',type:'Warehouse',address:'Main Building',active:true},
+  {id:'LOC-002',name:'Warehouse B',type:'Warehouse',address:'South Building',active:true},
+  {id:'LOC-003',name:'VOC Room',type:'Office',address:'Operations Center',active:true},
+  {id:'LOC-004',name:'Repair Area',type:'Storage Room',address:'Maintenance Zone',active:true},
+  {id:'LOC-005',name:'Field Vehicle 1',type:'Vehicle',address:'Mobile',active:true}
+ ],
+ types:[
+  {id:'TYPE-001',name:'IT Equipment',tracking:'Individual Asset',serialized:true,active:true},
+  {id:'TYPE-002',name:'Scanner',tracking:'Serial Number',serialized:true,active:true},
+  {id:'TYPE-003',name:'Water Supply',tracking:'Quantity',serialized:false,active:true},
+  {id:'TYPE-004',name:'Office Supply',tracking:'Quantity',serialized:false,active:true},
+  {id:'TYPE-005',name:'Tool',tracking:'Individual Asset',serialized:false,active:true},
+  {id:'TYPE-006',name:'Network Equipment',tracking:'Serial Number',serialized:true,active:true}
+ ],
+ inventory:[
+  {id:'INV-1001',name:'Barcode Scanner',type:'TYPE-002',location:'LOC-001',qty:12,available:10,reorder:3,status:'Available',tag:'AT-10001',serial:'SCN-24001',unit:'Each',condition:'Good',notes:''},
+  {id:'INV-1002',name:'Dell Laptop 5420',type:'TYPE-001',location:'LOC-003',qty:8,available:6,reorder:2,status:'Available',tag:'AT-10002',serial:'DL5420-22',unit:'Each',condition:'Good',notes:''},
+  {id:'INV-1003',name:'5 Gallon Water Jug',type:'TYPE-003',location:'LOC-002',qty:55,available:55,reorder:15,status:'Available',tag:'',serial:'',unit:'Gallon',condition:'New',notes:'Reusable water inventory'},
+  {id:'INV-1004',name:'Mobile Router',type:'TYPE-006',location:'LOC-005',qty:14,available:12,reorder:4,status:'Available',tag:'AT-10004',serial:'RTR-8811',unit:'Each',condition:'Good',notes:''},
+  {id:'INV-1005',name:'Power Adapter',type:'TYPE-004',location:'LOC-004',qty:6,available:6,reorder:8,status:'Available',tag:'',serial:'',unit:'Each',condition:'Fair',notes:''},
+  {id:'INV-1006',name:'Maintenance Tool Kit',type:'TYPE-005',location:'LOC-004',qty:4,available:3,reorder:1,status:'Maintenance',tag:'TK-004',serial:'',unit:'Set',condition:'Needs Repair',notes:''}
+ ],
+ transactions:[
+  {date:'2026-07-20T09:15',assetId:'INV-1001',asset:'Barcode Scanner',type:'Check Out',qty:2,from:'LOC-001',to:'',ref:'Team A',user:'Inventory Lead',notes:''},
+  {date:'2026-07-20T11:20',assetId:'INV-1003',asset:'5 Gallon Water Jug',type:'Issue',qty:5,from:'LOC-002',to:'LOC-003',ref:'VOC',user:'Operations Supervisor',notes:''},
+  {date:'2026-07-20T14:05',assetId:'INV-1004',asset:'Mobile Router',type:'Transfer',qty:1,from:'LOC-001',to:'LOC-005',ref:'Field setup',user:'Inventory Admin',notes:''}
+ ]
+};
+let data=JSON.parse(localStorage.getItem('miniInventoryData')||'null')||seed;
+let currentUser=null, editingId=null;
+const navItems=[['dashboardPage','Dashboard'],['inventoryPage','Inventory'],['transactionsPage','Transactions'],['locationsPage','Locations'],['typesPage','Asset Types'],['drivePage','Google Drive'],['settingsPage','Settings']];
+
+function save(){localStorage.setItem('miniInventoryData',JSON.stringify(data))}
+function esc(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function nameBy(arr,id){return (arr.find(x=>x.id===id)||{}).name||id||'-'}
+function login(){
+ const e=document.getElementById('loginEmail').value.trim(),p=document.getElementById('loginPassword').value;
+ const u=users.find(x=>x.email===e&&x.password===p);
+ if(!u){document.getElementById('loginError').textContent='Invalid login.';return}
+ currentUser=u;document.getElementById('loginView').classList.add('hidden');document.getElementById('appView').classList.remove('hidden');
+ document.getElementById('roleBadge').textContent=u.role;document.getElementById('userName').textContent=u.name;buildNav();applyPermissions();refreshAll()
+}
+function logout(){currentUser=null;document.getElementById('appView').classList.add('hidden');document.getElementById('loginView').classList.remove('hidden')}
+function buildNav(){document.getElementById('nav').innerHTML=navItems.map((n,i)=>`<button class="navbtn ${i===0?'active':''}" onclick="showPage('${n[0]}',this)">${n[1]}</button>`).join('')}
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');refreshAll()}
+function applyPermissions(){
+ const admin=currentUser.role==='Admin', editor=['Admin','Supervisor','Lead'].includes(currentUser.role);
+ document.querySelectorAll('.admin-only').forEach(x=>x.classList.toggle('hidden',!admin));
+ document.querySelectorAll('.admin-edit').forEach(x=>x.classList.toggle('hidden',!editor));
+}
+function statusClass(i){if(i.available<=i.reorder)return's-danger';if(i.status==='Maintenance')return's-warn';if(i.status==='Available')return's-ok';return's-neutral'}
+function refreshAll(){fillSelects();renderDashboard();renderInventory();renderTransactions();renderLocations();renderTypes()}
+function fillSelects(){
+ const locOpts='<option value="">All Locations</option>'+data.locations.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ const typeOpts='<option value="">All Asset Types</option>'+data.types.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ ['filterLocation'].forEach(id=>document.getElementById(id).innerHTML=locOpts);
+ ['filterType'].forEach(id=>document.getElementById(id).innerHTML=typeOpts);
+ document.getElementById('fLocation').innerHTML=data.locations.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ document.getElementById('fType').innerHTML=data.types.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ const tx='<option value="">None / External</option>'+data.locations.filter(x=>x.active).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+ document.getElementById('txFrom').innerHTML=tx;document.getElementById('txTo').innerHTML=tx;
+}
+function renderDashboard(){
+ document.getElementById('statRecords').textContent=data.inventory.length;
+ document.getElementById('statQty').textContent=data.inventory.reduce((s,x)=>s+Number(x.qty),0);
+ document.getElementById('statLocations').textContent=data.locations.filter(x=>x.active).length;
+ document.getElementById('statLow').textContent=data.inventory.filter(x=>x.available<=x.reorder).length;
+ document.getElementById('locationSummary').innerHTML=data.locations.filter(x=>x.active).map(l=>{let q=data.inventory.filter(i=>i.location===l.id).reduce((s,x)=>s+x.qty,0);return`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>${esc(l.name)}</span><b>${q}</b></div>`}).join('');
+ document.getElementById('typeSummary').innerHTML=data.types.filter(x=>x.active).map(t=>{let q=data.inventory.filter(i=>i.type===t.id).reduce((s,x)=>s+x.qty,0);return`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span>${esc(t.name)}</span><b>${q}</b></div>`}).join('');
+ document.getElementById('recentTxBody').innerHTML=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(t=>`<tr><td>${new Date(t.date).toLocaleString()}</td><td>${esc(t.asset)}</td><td>${esc(t.type)}</td><td>${t.qty}</td><td>${esc(nameBy(data.locations,t.from))}</td><td>${esc(nameBy(data.locations,t.to))}</td><td>${esc(t.user)}</td></tr>`).join('');
+}
+function renderInventory(){
+ const q=(document.getElementById('searchBox')?.value||'').toLowerCase(),l=document.getElementById('filterLocation')?.value||'',ty=document.getElementById('filterType')?.value||'',st=document.getElementById('filterStatus')?.value||'';
+ const rows=data.inventory.filter(i=>[i.id,i.name,i.tag,i.serial,nameBy(data.locations,i.location),nameBy(data.types,i.type)].join(' ').toLowerCase().includes(q)&&(!l||i.location===l)&&(!ty||i.type===ty)&&(!st||i.status===st));
+ const editor=currentUser&&['Admin','Supervisor','Lead'].includes(currentUser.role);
+ document.getElementById('inventoryBody').innerHTML=rows.map(i=>`<tr><td><b>${esc(i.id)}</b></td><td>${esc(i.name)}</td><td>${esc(nameBy(data.types,i.type))}</td><td>${esc(nameBy(data.locations,i.location))}</td><td>${i.qty} ${esc(i.unit)}</td><td class="${i.available<=i.reorder?'danger-text':''}">${i.available}</td><td>${i.reorder}</td><td><span class="status ${statusClass(i)}">${i.available<=i.reorder?'Low Stock':esc(i.status)}</span></td><td>${esc(i.tag||'-')}</td><td>${esc(i.serial||'-')}</td><td><button class="btn btn-secondary" onclick="openTxModal('${i.id}')">Transaction</button>${editor?` <button class="btn btn-light" onclick="openItemModal('${i.id}')">Edit</button>`:''}${currentUser?.role==='Admin'?` <button class="btn btn-danger" onclick="deleteItem('${i.id}')">Delete</button>`:''}</td></tr>`).join('');
+}
+function renderTransactions(){document.getElementById('transactionsBody').innerHTML=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${new Date(t.date).toLocaleString()}</td><td>${esc(t.assetId)}</td><td>${esc(t.asset)}</td><td>${esc(t.type)}</td><td>${t.qty}</td><td>${esc(nameBy(data.locations,t.from))}</td><td>${esc(nameBy(data.locations,t.to))}</td><td>${esc(t.ref||'-')}</td><td>${esc(t.user)}</td></tr>`).join('')}
+function renderLocations(){document.getElementById('locationsBody').innerHTML=data.locations.map(l=>{let q=data.inventory.filter(i=>i.location===l.id).reduce((s,x)=>s+x.qty,0);return`<tr><td>${esc(l.id)}</td><td><b>${esc(l.name)}</b></td><td>${esc(l.type)}</td><td>${esc(l.address)}</td><td>${l.active?'Yes':'No'}</td><td>${q}</td><td>${currentUser?.role==='Admin'?`<button class="btn btn-danger" onclick="removeLocation('${l.id}')">Disable</button>`:'-'}</td></tr>`}).join('')}
+function renderTypes(){document.getElementById('typesBody').innerHTML=data.types.map(t=>{let c=data.inventory.filter(i=>i.type===t.id).length;return`<tr><td>${esc(t.id)}</td><td><b>${esc(t.name)}</b></td><td>${esc(t.tracking)}</td><td>${t.serialized?'Yes':'No'}</td><td>${t.active?'Yes':'No'}</td><td>${c}</td><td>${currentUser?.role==='Admin'?`<button class="btn btn-danger" onclick="removeType('${t.id}')">Disable</button>`:'-'}</td></tr>`}).join('')}
+function openItemModal(id=''){editingId=id||null;document.getElementById('itemModalTitle').textContent=id?'Edit Inventory':'Add Inventory';let i=data.inventory.find(x=>x.id===id)||{id:'',name:'',type:data.types[0]?.id||'',location:data.locations[0]?.id||'',qty:0,available:0,reorder:0,status:'Available',tag:'',serial:'',unit:'Each',condition:'Good',notes:''};for(const [f,k] of [['fId','id'],['fName','name'],['fType','type'],['fLocation','location'],['fQty','qty'],['fAvailable','available'],['fReorder','reorder'],['fStatus','status'],['fTag','tag'],['fSerial','serial'],['fUnit','unit'],['fCondition','condition'],['fNotes','notes']])document.getElementById(f).value=i[k]??'';document.getElementById('fId').disabled=!!id;document.getElementById('itemModal').classList.remove('hidden')}
+function saveItem(){let i={id:fId.value.trim(),name:fName.value.trim(),type:fType.value,location:fLocation.value,qty:+fQty.value,available:+fAvailable.value,reorder:+fReorder.value,status:fStatus.value,tag:fTag.value.trim(),serial:fSerial.value.trim(),unit:fUnit.value,condition:fCondition.value,notes:fNotes.value.trim()};if(!i.id||!i.name||!i.type||!i.location)return alert('Asset ID, name, type, and location are required.');if(i.available>i.qty)return alert('Available quantity cannot be greater than total quantity.');if(editingId){data.inventory[data.inventory.findIndex(x=>x.id===editingId)]=i}else{if(data.inventory.some(x=>x.id===i.id))return alert('Asset ID already exists.');data.inventory.push(i)}save();closeModal('itemModal');refreshAll()}
+function deleteItem(id){if(confirm('Delete this inventory record?')){data.inventory=data.inventory.filter(x=>x.id!==id);save();refreshAll()}}
+function openTxModal(id){let i=data.inventory.find(x=>x.id===id);txAssetId.value=id;txQty.value=1;txFrom.value=i.location;txTo.value='';txRef.value='';txNotes.value='';txType.value='Check Out';let d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());txDate.value=d.toISOString().slice(0,16);document.getElementById('txModal').classList.remove('hidden')}
+function toggleTxFields(){}
+function saveTransaction(){let i=data.inventory.find(x=>x.id===txAssetId.value),type=txType.value,qty=+txQty.value,from=txFrom.value,to=txTo.value;if(!qty||qty<1)return alert('Enter a valid quantity.');if(['Check Out','Issue'].includes(type)&&qty>i.available)return alert('Not enough available quantity.');if(type==='Transfer'&&(!from||!to||from===to))return alert('Choose different From and To locations.');if(type==='Transfer')i.location=to;if(['Check Out','Issue','Maintenance'].includes(type))i.available=Math.max(0,i.available-qty);if(['Check In','Receive'].includes(type)){i.available=Math.min(i.qty,i.available+qty);if(type==='Receive'){i.qty+=qty;i.available+=0}}if(type==='Adjustment'){i.qty+=qty;i.available+=qty}if(type==='Maintenance')i.status='Maintenance';if(type==='Check In'&&i.available>0)i.status='Available';data.transactions.push({date:txDate.value||new Date().toISOString(),assetId:i.id,asset:i.name,type,qty,from,to,ref:txRef.value.trim(),user:currentUser.name,notes:txNotes.value.trim()});save();closeModal('txModal');refreshAll()}
+function openLocationModal(){locId.value='';locName.value='';locAddress.value='';document.getElementById('locationModal').classList.remove('hidden')}
+function saveLocation(){let l={id:locId.value.trim(),name:locName.value.trim(),type:locType.value,address:locAddress.value.trim(),active:true};if(!l.id||!l.name)return alert('Location ID and name are required.');if(data.locations.some(x=>x.id===l.id))return alert('Location ID already exists.');data.locations.push(l);save();closeModal('locationModal');refreshAll()}
+function removeLocation(id){if(data.inventory.some(i=>i.location===id))return alert('Move inventory out of this location before disabling it.');let l=data.locations.find(x=>x.id===id);l.active=false;save();refreshAll()}
+function openTypeModal(){typeId.value='';typeName.value='';document.getElementById('typeModal').classList.remove('hidden')}
+function saveType(){let t={id:typeId.value.trim(),name:typeName.value.trim(),tracking:typeTrack.value,serialized:typeSerialized.value==='true',active:true};if(!t.id||!t.name)return alert('Type ID and name are required.');if(data.types.some(x=>x.id===t.id))return alert('Type ID already exists.');data.types.push(t);save();closeModal('typeModal');refreshAll()}
+function removeType(id){if(data.inventory.some(i=>i.type===id))return alert('This type is still used by inventory records.');data.types.find(x=>x.id===id).active=false;save();refreshAll()}
+function closeModal(id){document.getElementById(id).classList.add('hidden')}
+function exportCSV(){let h=['Asset ID','Asset Name','Asset Type','Location','Quantity','Available','Reorder Point','Status','Asset Tag','Serial Number','Unit','Condition','Notes'];let rows=data.inventory.map(i=>[i.id,i.name,nameBy(data.types,i.type),nameBy(data.locations,i.location),i.qty,i.available,i.reorder,i.status,i.tag,i.serial,i.unit,i.condition,i.notes]);download('mini_inventory_export.csv',[h,...rows].map(r=>r.map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(',')).join('\n'),'text/csv')}
+function exportJSON(){download('mini_inventory_backup.json',JSON.stringify(data,null,2),'application/json')}
+function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function importJSON(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.inventory||!d.locations||!d.types)throw 0;data=d;save();refreshAll();alert('Backup imported successfully.')}catch{alert('Invalid backup file.')}};r.readAsText(f)}
+function connectDriveDemo(){document.getElementById('driveStatus').innerHTML='<b>Demo connected</b><br>Folder: Google Drive / Inventory Backups<br><span class="small">This is a visual demo. Production OAuth is not included.</span>'}
+</script>
+<footer style="padding:18px;text-align:center;color:#667085;font-size:12px">Mini Inventory Demo • Version 1.0 • Updated July 24, 2026</footer>
+</body>
+</html>
